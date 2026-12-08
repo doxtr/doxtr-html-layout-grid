@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doxtr-html-layout-grid"
+version = "0.1.0"
+description = "GridCN-inspired futuristic HUD HTML layout for Sphinx and Doxtr with Light Cycle Easter egg"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Jens Frey", email = "jens.frey@coffeecrew.org" },
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Framework :: Sphinx :: Extension",
+  "Framework :: Sphinx :: Theme",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Documentation :: Sphinx",
+]
+dependencies = [
+  "doxtr-theme-core>=0.6.0",
+  "doxtr-html-layout-core>=0.2.0",
+  "sphinx>=7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/doxtr/doxtr-html-layout-grid"
+Repository = "https://github.com/doxtr/doxtr-html-layout-grid"
+Issues = "https://github.com/doxtr/doxtr-html-layout-grid/issues"
+
+[project.entry-points."sphinx.html_themes"]
+doxtr_grid = "doxtr_html_layout_grid"
+doxtr_html_layout_grid = "doxtr_html_layout_grid"
+grid = "doxtr_html_layout_grid"
+
+[project.entry-points."doxtr.layouts"]
+html_grid = "doxtr_html_layout_grid"
+
+[tool.setuptools.packages.find]
+include = ["doxtr_html_layout_grid*"]
+
+[tool.setuptools.package-data]
+doxtr_html_layout_grid = [
+  "theme.conf",
+  "*.html",
+  "partials/*.html",
+  "static/*.css",
+  "static/*.js",
+]

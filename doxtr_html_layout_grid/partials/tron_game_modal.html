@@ -1,0 +1,129 @@
+<dialog
+  class="doxtr-grid-game-modal"
+  id="doxtr-grid-game-modal"
+  aria-modal="true"
+  aria-labelledby="doxtr-grid-game-title"
+  data-doxtr-tron-modal
+>
+  <div class="doxtr-grid-game-shell">
+    <header class="doxtr-grid-game-hudbar">
+      <div class="doxtr-grid-game-hud-left">
+        <span class="doxtr-grid-game-badge">GRID // EASTER EGG</span>
+        <h2 id="doxtr-grid-game-title" class="doxtr-grid-game-title">LIGHT CYCLE ARENA</h2>
+      </div>
+      <div class="doxtr-grid-game-hud-right">
+        <span class="doxtr-grid-game-telemetry" data-doxtr-tron-stats>
+          WINS: <strong data-doxtr-tron-wins>0</strong>
+          <span class="doxtr-grid-game-sep" aria-hidden="true">|</span>
+          <span data-doxtr-tron-timer>00:00</span>
+        </span>
+        <button
+          type="button"
+          class="doxtr-grid-game-close"
+          data-doxtr-tron-close
+          aria-label="Exit Light Cycle Arena"
+        >
+          <span>[ESC] EXIT</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="doxtr-grid-game-frame">
+      <span class="doxtr-hud-corner doxtr-hud-tl" aria-hidden="true"></span>
+      <span class="doxtr-hud-corner doxtr-hud-tr" aria-hidden="true"></span>
+      <span class="doxtr-hud-corner doxtr-hud-bl" aria-hidden="true"></span>
+      <span class="doxtr-hud-corner doxtr-hud-br" aria-hidden="true"></span>
+      <span class="doxtr-grid-game-frame-label">GAME GRID // 80x80</span>
+
+      <div class="doxtr-grid-game-stage">
+        <canvas
+          id="doxtr-grid-game-canvas"
+          class="doxtr-grid-game-canvas"
+          width="600"
+          height="600"
+          data-doxtr-tron-canvas
+        ></canvas>
+
+        <div class="doxtr-grid-game-overlay" data-doxtr-tron-overlay="ready">
+          <div class="doxtr-grid-anomaly-banner">
+            <div class="doxtr-grid-anomaly-title">LIGHT CYCLE</div>
+            <div class="doxtr-grid-anomaly-sub">ENTER THE GRID</div>
+          </div>
+
+          <div class="doxtr-grid-selector-group" role="group" aria-label="Select difficulty">
+            <div class="doxtr-grid-selector-label">SELECT DIFFICULTY</div>
+            <div class="doxtr-grid-diff-row">
+              <button type="button" class="doxtr-grid-diff-btn" data-doxtr-tron-diff="easy" aria-pressed="false">EASY</button>
+              <button type="button" class="doxtr-grid-diff-btn is-selected" data-doxtr-tron-diff="medium" aria-pressed="true">MEDIUM</button>
+              <button type="button" class="doxtr-grid-diff-btn" data-doxtr-tron-diff="hard" aria-pressed="false">HARD</button>
+              <button type="button" class="doxtr-grid-diff-btn" data-doxtr-tron-diff="insane" aria-pressed="false">INSANE</button>
+            </div>
+            <div class="doxtr-grid-diff-desc" data-doxtr-tron-diff-desc>2 RIVALS / NORMAL</div>
+          </div>
+
+          <div class="doxtr-grid-selector-group" role="group" aria-label="Select light cycle identity">
+            <div class="doxtr-grid-selector-label">SELECT IDENTITY</div>
+            <div class="doxtr-grid-identity-grid">
+              <button type="button" class="doxtr-grid-id-btn is-selected" data-doxtr-tron-identity="clu" data-color="#FF8300" aria-pressed="true">
+                <span class="doxtr-grid-id-swatch" style="background:#FF8300;box-shadow:0 0 8px #FF8300;"></span>
+                <span>CLU</span>
+              </button>
+              <button type="button" class="doxtr-grid-id-btn" data-doxtr-tron-identity="tron" data-color="#00D8FF" aria-pressed="false">
+                <span class="doxtr-grid-id-swatch" style="background:#00D8FF;box-shadow:0 0 8px #00D8FF;"></span>
+                <span>TRON</span>
+              </button>
+              <button type="button" class="doxtr-grid-id-btn" data-doxtr-tron-identity="ares" data-color="#FF4D5A" aria-pressed="false">
+                <span class="doxtr-grid-id-swatch" style="background:#FF4D5A;box-shadow:0 0 8px #FF4D5A;"></span>
+                <span>ARES</span>
+              </button>
+              <button type="button" class="doxtr-grid-id-btn" data-doxtr-tron-identity="athena" data-color="#FFB81C" aria-pressed="false">
+                <span class="doxtr-grid-id-swatch" style="background:#FFB81C;box-shadow:0 0 8px #FFB81C;"></span>
+                <span>ATHENA</span>
+              </button>
+              <button type="button" class="doxtr-grid-id-btn" data-doxtr-tron-identity="poseidon" data-color="#0081F1" aria-pressed="false">
+                <span class="doxtr-grid-id-swatch" style="background:#0081F1;box-shadow:0 0 8px #0081F1;"></span>
+                <span>POSEIDON</span>
+              </button>
+              <button type="button" class="doxtr-grid-id-btn" data-doxtr-tron-identity="aphrodite" data-color="#FF4D9E" aria-pressed="false">
+                <span class="doxtr-grid-id-swatch" style="background:#FF4D9E;box-shadow:0 0 8px #FF4D9E;"></span>
+                <span>APHRODITE</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="doxtr-grid-primary-cta" data-doxtr-tron-start>
+            ENTER THE GRID [ENTER]
+          </button>
+        </div>
+
+        <div class="doxtr-grid-game-overlay" data-doxtr-tron-overlay="gameover" hidden>
+          <div class="doxtr-grid-anomaly-banner">
+            <div class="doxtr-grid-anomaly-title" data-doxtr-tron-result-title>DEREZZED</div>
+            <div class="doxtr-grid-anomaly-sub" data-doxtr-tron-result-sub>PROGRAM TERMINATED</div>
+          </div>
+          <button type="button" class="doxtr-grid-primary-cta" data-doxtr-tron-restart>
+            RESTART CYCLE [ENTER]
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="doxtr-grid-game-footer">
+      <div class="doxtr-grid-controls-hint">
+        <span>ARROW KEYS / WASD TO STEER</span>
+        <span aria-hidden="true">|</span>
+        <span>ENTER TO START</span>
+        <span aria-hidden="true">|</span>
+        <span>ESC TO EXIT</span>
+      </div>
+      <div class="doxtr-grid-touch-pad" aria-label="Touch steering controls">
+        <button type="button" class="doxtr-grid-dir-btn" data-doxtr-tron-dir="up" aria-label="Steer Up">&#9650;</button>
+        <div class="doxtr-grid-touch-row">
+          <button type="button" class="doxtr-grid-dir-btn" data-doxtr-tron-dir="left" aria-label="Steer Left">&#9664;</button>
+          <button type="button" class="doxtr-grid-dir-btn" data-doxtr-tron-dir="down" aria-label="Steer Down">&#9660;</button>
+          <button type="button" class="doxtr-grid-dir-btn" data-doxtr-tron-dir="right" aria-label="Steer Right">&#9654;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

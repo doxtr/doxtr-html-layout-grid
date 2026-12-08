@@ -1,0 +1,12 @@
+{%- extends "doxtr_html_layout_core/layout.html" -%}
+
+{%- block body_tag %}<body class="doxtr-body doxtr-grid-body" data-doxtr-brand="{{ doxtr_active_brand|default('core')|e }}" data-tron-intensity="{{ theme_grid_intensity|default('medium')|e }}">{% endblock -%}
+
+{%- block footer %}
+{{ super() }}
+{% include "partials/search_modal.html" %}
+{% include "partials/lightbox.html" %}
+{%- if theme_enable_tron_easter_egg|default(true)|tobool %}
+{% include "partials/tron_game_modal.html" %}
+{%- endif %}
+{% endblock -%}
