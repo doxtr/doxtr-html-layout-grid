@@ -190,3 +190,39 @@ html_theme_options = {"enable_tron_easter_egg": False}
     _build_sphinx(src, out)
     html = (out / "index.html").read_text(encoding="utf-8")
     assert "data-doxtr-tron-modal" not in html
+
+
+def test_grid_sidebar_nav_collapse_and_active_css_rules(tmp_path: Path) -> None:
+    from doxtr_html_layout_grid import __version__
+
+    assert __version__ == "0.1.1"
+    grid_css = (
+        Path(__file__).resolve().parent.parent
+        / "doxtr_html_layout_grid"
+        / "static"
+        / "doxtr-grid.css"
+    ).read_text(encoding="utf-8")
+
+    assert "in oklch" not in grid_css.lower()
+    assert re.search(
+        r'nav\.doxtr-nav\[data-doxtr-sidebar-nav\]\[data-nav-enhanced="true"\]\s+li\[data-expanded="false"\]\s*>\s*ul\s*\{\s*display:\s*none;',
+        grid_css,
+        re.S,
+    )
+    assert re.search(
+        r'nav\.doxtr-nav\[data-doxtr-sidebar-nav\]\[data-nav-enhanced="true"\]\s+li\[data-expanded="true"\]\s*>\s*ul\s*\{\s*display:\s*block;',
+        grid_css,
+        re.S,
+    )
+    assert re.search(
+        r'nav\.doxtr-nav\[data-doxtr-sidebar-nav\]:not\(\[data-nav-enhanced="true"\]\)\[data-nav-expand="current"\]\s+li:not\(\.current\)\s*>\s*ul\s*\{\s*display:\s*none;',
+        grid_css,
+        re.S,
+    )
+    assert re.search(
+        r'nav\.doxtr-nav\[data-doxtr-sidebar-nav\]:not\(\[data-nav-enhanced="true"\]\)\[data-nav-expand="current_subtree"\]\s+li:not\(\.current\)\s*>\s*ul\s*\{\s*display:\s*none;',
+        grid_css,
+        re.S,
+    )
+    assert ".doxtr-grid-nav a.is-active" in grid_css
+    assert re.search(r"\.doxtr-nav-chevron\s*\{[^}]*display:\s*inline-block;", grid_css, re.S)

@@ -344,6 +344,46 @@
     color: var(--dd-text-muted);
   }
 
+  .doxtr-grid-nav p.caption {
+    margin: 0.85rem 0 0.25rem 0.5rem;
+    font-family: var(--dd-font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--dd-text-muted);
+  }
+
+  .doxtr-grid-nav p.caption:first-child {
+    margin-top: 0.15rem;
+  }
+
+  nav.doxtr-nav[data-doxtr-sidebar-nav]:not([data-nav-enhanced="true"])[data-nav-expand="current"] li:not(.current) > ul {
+    display: none;
+  }
+
+  nav.doxtr-nav[data-doxtr-sidebar-nav]:not([data-nav-enhanced="true"])[data-nav-expand="current"] li.current > ul {
+    display: block;
+  }
+
+  nav.doxtr-nav[data-doxtr-sidebar-nav]:not([data-nav-enhanced="true"])[data-nav-expand="current_subtree"] li:not(.current) > ul {
+    display: none;
+  }
+
+  nav.doxtr-nav[data-doxtr-sidebar-nav]:not([data-nav-enhanced="true"])[data-nav-expand="current_subtree"] li.current > ul,
+  nav.doxtr-nav[data-doxtr-sidebar-nav]:not([data-nav-enhanced="true"])[data-nav-expand="current_subtree"] li.current > a.current ~ ul,
+  nav.doxtr-nav[data-doxtr-sidebar-nav]:not([data-nav-enhanced="true"])[data-nav-expand="current_subtree"] li.current > a.current ~ ul ul {
+    display: block;
+  }
+
+  nav.doxtr-nav[data-doxtr-sidebar-nav][data-nav-enhanced="true"] li[data-expanded="false"] > ul {
+    display: none;
+  }
+
+  nav.doxtr-nav[data-doxtr-sidebar-nav][data-nav-enhanced="true"] li[data-expanded="true"] > ul {
+    display: block;
+  }
+
   .doxtr-grid-nav ul {
     list-style: none;
     margin: 0;
@@ -361,6 +401,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.25rem;
+  }
+
+  .doxtr-nav-row > a {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .doxtr-nav-row a,
@@ -381,9 +426,24 @@
     border-inline-start-color: var(--dd-secondary);
   }
 
-  .doxtr-grid-nav a.current,
-  .doxtr-grid-nav li.current > a,
-  .doxtr-grid-nav li.current > .doxtr-nav-row > a {
+  .doxtr-grid-nav a.current:not(.is-active),
+  .doxtr-grid-nav a.is-current-page:not(.is-active) {
+    color: var(--dd-text);
+    font-weight: 600;
+    background-color: transparent;
+    border-inline-start-color: transparent;
+  }
+
+  .doxtr-grid-nav li.is-ancestor > .doxtr-nav-row > a:not(.is-active),
+  .doxtr-grid-nav li.is-ancestor > a:not(.is-active) {
+    color: var(--dd-text);
+    font-weight: 500;
+  }
+
+  .doxtr-grid-nav a.is-active,
+  .doxtr-grid-nav a[aria-current="page"],
+  .doxtr-grid-nav a[aria-current="location"],
+  .doxtr-grid-nav:not([data-nav-enhanced="true"]) a.current {
     color: var(--dd-primary);
     font-weight: 700;
     background-color: color-mix(in oklab, var(--dd-primary) 13%, transparent);
@@ -404,12 +464,15 @@
     flex-shrink: 0;
   }
 
-  .doxtr-nav-toggle:hover {
+  .doxtr-nav-toggle:hover,
+  .doxtr-nav-toggle:focus-visible {
     color: var(--dd-primary);
     border-color: color-mix(in oklab, var(--dd-primary) 45%, var(--dd-border));
   }
 
   .doxtr-nav-chevron {
+    display: inline-block;
+    line-height: 1;
     transition: transform 160ms ease;
   }
 
@@ -1220,6 +1283,8 @@
   @media (forced-colors: active) {
     .doxtr-top-nav-home.is-active,
     .doxtr-top-nav-item.is-active,
+    .doxtr-nav-toggle,
+    .doxtr-grid-nav a.is-active,
     .doxtr-search-dialog-card,
     .doxtr-grid-game-shell {
       border: 2px solid CanvasText;
