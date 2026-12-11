@@ -12,7 +12,10 @@
         api.attachTopNavOverflow(navEl);
       });
       document.querySelectorAll("[data-doxtr-sidebar-nav]").forEach((navEl) => {
-        api.attachSidebarNav(navEl);
+        const attrVal =
+          typeof navEl.getAttribute === "function" ? navEl.getAttribute("data-nav-hide-sections") : null;
+        const hideSections = attrVal === "true";
+        api.attachSidebarNav(navEl, { hideInPageSections: hideSections });
       });
     });
   }
@@ -123,10 +126,10 @@
   /**
    * Compute which expandable branch node IDs should be expanded for a given mode:
    * - `"all"`: every node with children
-   * - `"current"`: ancestors of active node + active node itself
+   * - `"current"`: ancestors of active node + active node itself (1 level below)
    * - `"current_subtree"`: ancestors of page current node + entire subtree under it (+ active path)
    */
-  function computeExpandedBranches(nodes, mode, pageCurrentId, activeId) {
+  function computeExpandedBranches(nodes, mode, pageCurrentId, activeId, options = {}) {
     const list = Array.isArray(nodes) ? nodes : [];
     const byId = new Map();
     const childrenById = new Map();
@@ -184,6 +187,12 @@
 
     const focusId = activeId && byId.has(activeId) ? activeId : pageCurrentId;
     if (normalized === "current_subtree") {
+      if (!pageCurrentId && !activeId && options.rootIsCurrent) {
+        for (const node of list) {
+          if (node && node.hasChildren) expanded.add(node.id);
+        }
+        return expanded;
+      }
       const rootId = pageCurrentId && byId.has(pageCurrentId) ? pageCurrentId : focusId;
       if (rootId) {
         expandAncestorsAndSelf(rootId);
@@ -318,6 +327,62 @@
     return null;
   }
 
+  function isInPageSectionHref(href) {
+    if (!href || typeof href !== "string") return false;
+    const trimmed = href.trim();
+    const hashIdx = trimmed.indexOf("#");
+    if (hashIdx < 0) return false;
+    const frag = trimmed.slice(hashIdx);
+    if (frag === "#" || frag.startsWith("#document-")) return false;
+    return true;
+  }
+
+  function removeElementNode(el) {
+    if (!el) return;
+    const parent = el.parentNode;
+    if (parent && typeof parent.removeChild === "function") {
+      parent.removeChild(el);
+      return;
+    }
+    if (typeof el.remove === "function") {
+      el.remove();
+      return;
+    }
+    if (parent && Array.isArray(parent.children)) {
+      const idx = parent.children.indexOf(el);
+      if (idx >= 0) parent.children.splice(idx, 1);
+      el.parentNode = null;
+    }
+  }
+
+  function pruneInPageSectionItems(navEl) {
+    if (!navEl || typeof navEl.querySelectorAll !== "function") return 0;
+    let removed = 0;
+    const items = Array.from(navEl.querySelectorAll("li"));
+    for (let i = items.length - 1; i >= 0; i -= 1) {
+      const li = items[i];
+      if (!li || !li.parentNode) continue;
+      const link = directChildByTag(li, "A");
+      const href = link && typeof link.getAttribute === "function" ? link.getAttribute("href") : "";
+      if (isInPageSectionHref(href)) {
+        removeElementNode(li);
+        removed += 1;
+      }
+    }
+    const uls = Array.from(navEl.querySelectorAll("ul"));
+    for (let i = uls.length - 1; i >= 0; i -= 1) {
+      const ul = uls[i];
+      if (!ul || !ul.parentNode) continue;
+      const hasLi = Array.from(ul.children || []).some(
+        (c) => c && String(c.tagName || "").toUpperCase() === "LI"
+      );
+      if (!hasLi) {
+        removeElementNode(ul);
+      }
+    }
+    return removed;
+  }
+
   function compareDomOrder(a, b) {
     if (a === b) return 0;
     if (a && typeof a.compareDocumentPosition === "function") {
@@ -345,9 +410,20 @@
           : "current"
     );
 
+    const rootIsCurrent =
+      options.rootIsCurrent === true ||
+      (typeof navEl.getAttribute === "function" && navEl.getAttribute("data-nav-root-current") === "true");
+
     const loc = win.location || {};
     const currentPathname = normalizePathname(options.pathname || loc.pathname || "/");
     const currentOrigin = options.origin || loc.origin || "https://doxtr.local";
+
+    const hideInPageSections =
+      options.hideInPageSections === true ||
+      (typeof navEl.getAttribute === "function" && navEl.getAttribute("data-nav-hide-sections") === "true");
+    if (hideInPageSections) {
+      pruneInPageSectionItems(navEl);
+    }
 
     const listItems = Array.from(navEl.querySelectorAll("li"));
     const liToId = new Map();
@@ -507,7 +583,9 @@
       const pageCurrentId = pageCurrentNode ? pageCurrentNode.id : null;
       const activeId = effectiveActive ? effectiveActive.id : null;
 
-      const expandedSet = computeExpandedBranches(nodeInfos, mode, pageCurrentId, activeId);
+      const expandedSet = computeExpandedBranches(nodeInfos, mode, pageCurrentId, activeId, {
+        rootIsCurrent,
+      });
 
       for (const node of nodeInfos) {
         node.li.classList.remove("is-ancestor");
@@ -534,7 +612,11 @@
 
       if (effectiveActive && effectiveActive.link) {
         effectiveActive.link.classList.add("is-active");
-        const isExactPageNode = Boolean(pageCurrentNode && effectiveActive === pageCurrentNode);
+        const linkIsCurrent =
+          effectiveActive.link.classList && effectiveActive.link.classList.contains("current");
+        const isExactPageNode = Boolean(
+          pageCurrentNode && effectiveActive === pageCurrentNode && linkIsCurrent
+        );
         effectiveActive.link.setAttribute("aria-current", isExactPageNode ? "page" : "location");
 
         let curParentId = effectiveActive.parentId;
@@ -981,6 +1063,8 @@
   return {
     normalizeExpandMode,
     extractInPageFragment,
+    isInPageSectionHref,
+    pruneInPageSectionItems,
     findActiveHeadingId,
     computeExpandedBranches,
     computeSidebarScrollTop,

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doxtr-html-layout-grid"
-version = "0.1.1"
+version = "0.2.0"
 description = "GridCN-inspired futuristic HUD HTML layout for Sphinx and Doxtr with Light Cycle Easter egg"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,7 +25,7 @@ classifiers = [
 ]
 dependencies = [
   "doxtr-theme-core>=0.6.0",
-  "doxtr-html-layout-core>=0.2.0",
+  "doxtr-html-layout-core>=0.3.0",
   "sphinx>=7.0",
 ]
 

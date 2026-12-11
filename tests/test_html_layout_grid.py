@@ -88,6 +88,7 @@ Arcade Protocols
     index_html = (out / "index.html").read_text(encoding="utf-8")
     # Stylesheet loaded exactly once via theme.conf
     assert index_html.count("doxtr-grid.css") == 1
+    assert index_html.count("doxtr-nav.js") == 1
     assert "doxtr-tokens.css" in index_html
     assert "doxtr-core.css" in index_html
     assert "doxtr-grid-game.js" in index_html
@@ -101,7 +102,8 @@ Arcade Protocols
     assert "data-doxtr-social-menu" in index_html
     assert "data-doxtr-tron-modal" in index_html
     assert "doxtr-announcement" not in index_html
-    assert 'data-nav-expand="current_subtree"' in index_html
+    assert 'data-nav-expand="current"' in index_html
+    assert 'data-nav-layout="tree"' in index_html
 
     # CSS safety: no `in oklch`, sharp 0px radius override present
     grid_css = (out / "_static" / "doxtr-grid.css").read_text(encoding="utf-8")
@@ -195,7 +197,7 @@ html_theme_options = {"enable_tron_easter_egg": False}
 def test_grid_sidebar_nav_collapse_and_active_css_rules(tmp_path: Path) -> None:
     from doxtr_html_layout_grid import __version__
 
-    assert __version__ == "0.1.1"
+    assert __version__ == "0.2.0"
     grid_css = (
         Path(__file__).resolve().parent.parent
         / "doxtr_html_layout_grid"
@@ -226,3 +228,85 @@ def test_grid_sidebar_nav_collapse_and_active_css_rules(tmp_path: Path) -> None:
     )
     assert ".doxtr-grid-nav a.is-active" in grid_css
     assert re.search(r"\.doxtr-nav-chevron\s*\{[^}]*display:\s*inline-block;", grid_css, re.S)
+
+
+def test_grid_split_navigation_layout_option(tmp_path: Path) -> None:
+    src = tmp_path / "split_src"
+    out = tmp_path / "split_out"
+    (src / "ecosystem").mkdir(parents=True)
+    (src / "core").mkdir(parents=True)
+    (src / "conf.py").write_text(
+        """
+extensions = ["doxtr_html_layout_grid"]
+html_theme = "doxtr_grid"
+project = "Grid Split"
+html_theme_options = {"navigation_layout": "split"}
+""",
+        encoding="utf-8",
+    )
+    (src / "index.rst").write_text(
+        """
+Grid Root
+=========
+
+.. toctree::
+   :maxdepth: 2
+
+   core/index
+   ecosystem/index
+""",
+        encoding="utf-8",
+    )
+    (src / "core" / "index.rst").write_text("Core Elements\n=============\n\nCore.\n", encoding="utf-8")
+    (src / "ecosystem" / "index.rst").write_text(
+        """
+Bundled Ecosystem
+=================
+
+.. toctree::
+   :maxdepth: 2
+
+   needs
+   diagrams
+""",
+        encoding="utf-8",
+    )
+    (src / "ecosystem" / "needs.rst").write_text("sphinx-needs\n============\n\nNeeds.\n", encoding="utf-8")
+    (src / "ecosystem" / "diagrams.rst").write_text(
+        """
+PlantUML, Diagrams, OpenAPI & Todo
+==================================
+
+PlantUML Sequence Diagrams
+--------------------------
+
+Diagrams.
+""",
+        encoding="utf-8",
+    )
+
+    _build_sphinx(src, out)
+
+    eco_idx = (out / "ecosystem" / "index.html").read_text(encoding="utf-8")
+    eco_diag = (out / "ecosystem" / "diagrams.html").read_text(encoding="utf-8")
+    left_match = re.search(r'<aside id="doxtr-sidebar-left"[^>]*>.*?</aside>', eco_idx, re.S)
+    right_match = re.search(r'<aside id="doxtr-sidebar-right"[^>]*>.*?</aside>', eco_idx, re.S)
+    assert left_match is not None and right_match is not None
+
+    left_html = left_match.group(0)
+    right_html = right_match.group(0)
+    assert 'data-nav-layout="split"' in left_html
+    assert "Core Elements" in left_html
+    assert "Bundled Ecosystem" in left_html
+    assert "sphinx-needs" not in left_html
+
+    assert 'data-has-right="true"' in eco_idx
+    assert "doxtr-split-nav" in right_html
+    assert "sphinx-needs" in right_html
+    assert "PlantUML, Diagrams, OpenAPI &amp; Todo" in right_html
+    assert "PlantUML Sequence Diagrams" in right_html
+
+    right_diag_match = re.search(r'<aside id="doxtr-sidebar-right"[^>]*>.*?</aside>', eco_diag, re.S)
+    assert right_diag_match is not None
+    assert 'href="index.html"' in right_diag_match.group(0)
+
