@@ -972,10 +972,12 @@
 
   .doxtr-lightbox-stage {
     flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
     overflow: auto;
-    display: grid;
-    place-items: center;
+    display: flex;
     padding: 1rem;
+    background-color: var(--dd-bg);
   }
 
   /* TRON Light Cycle Easter Egg Arena Modal (always tactical dark grid cabinet) */

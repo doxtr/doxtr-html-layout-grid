@@ -23,7 +23,7 @@ from .navigation import (
 )
 from .search_index import SearchIndexBuilder, extract_article_html
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 logger = logging.getLogger(__name__)
 
@@ -97,7 +97,9 @@ def _on_builder_inited(app: Any) -> None:
     if not getattr(app, "_doxtr_nav_js_added", False):
         app.add_js_file("doxtr-nav.js", priority=610)
         app._doxtr_nav_js_added = True
-    app.add_js_file("doxtr-lightbox.js", priority=640)
+    if not getattr(app, "_doxtr_lightbox_js_added", False):
+        app.add_js_file("doxtr-lightbox.js", priority=640)
+        app._doxtr_lightbox_js_added = True
     app.add_js_file("doxtr-search-index.js", priority=650)
     app.add_js_file("doxtr-search.js", priority=660)
     app.add_js_file("doxtr-grid-game.js", priority=680)

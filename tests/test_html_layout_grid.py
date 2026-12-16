@@ -197,7 +197,7 @@ html_theme_options = {"enable_tron_easter_egg": False}
 def test_grid_sidebar_nav_collapse_and_active_css_rules(tmp_path: Path) -> None:
     from doxtr_html_layout_grid import __version__
 
-    assert __version__ == "0.2.0"
+    assert __version__ == "0.2.1"
     grid_css = (
         Path(__file__).resolve().parent.parent
         / "doxtr_html_layout_grid"
@@ -309,4 +309,25 @@ Diagrams.
     right_diag_match = re.search(r'<aside id="doxtr-sidebar-right"[^>]*>.*?</aside>', eco_diag, re.S)
     assert right_diag_match is not None
     assert 'href="index.html"' in right_diag_match.group(0)
+
+
+def test_grid_single_lightbox_max_zoom_and_flex_stage(tmp_path: Path) -> None:
+    src = tmp_path / "lb_src"
+    out = tmp_path / "lb_out"
+    src.mkdir()
+    (src / "conf.py").write_text(
+        'extensions = ["doxtr_html_layout_grid"]\nhtml_theme = "doxtr_grid"\nproject = "Grid LB"\n',
+        encoding="utf-8",
+    )
+    (src / "index.rst").write_text("Home\n====\n\nBody.\n", encoding="utf-8")
+
+    _build_sphinx(src, out)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    grid_css = (out / "_static" / "doxtr-grid.css").read_text(encoding="utf-8")
+
+    assert html.count('id="doxtr-lightbox"') == 1
+    assert html.count("doxtr-lightbox.js") == 1
+    assert 'data-doxtr-lightbox-max-zoom="800"' in html
+    assert re.search(r"\.doxtr-lightbox-stage\s*\{[^}]*display:\s*flex;", grid_css, re.S)
+
 
