@@ -183,7 +183,7 @@ def test_grid_can_disable_tron_easter_egg_and_use_short_alias(tmp_path: Path) ->
 extensions = ["doxtr_html_layout_grid"]
 html_theme = "grid"
 project = "No Egg Grid"
-html_theme_options = {"enable_tron_easter_egg": False}
+html_theme_options = {"doxtr_theme_grid_enable_tron_easter_egg": False, "doxtr_theme_grid_intensity": "high"}
 """,
         encoding="utf-8",
     )
@@ -192,12 +192,13 @@ html_theme_options = {"enable_tron_easter_egg": False}
     _build_sphinx(src, out)
     html = (out / "index.html").read_text(encoding="utf-8")
     assert "data-doxtr-tron-modal" not in html
+    assert 'data-tron-intensity="high"' in html
 
 
 def test_grid_sidebar_nav_collapse_and_active_css_rules(tmp_path: Path) -> None:
     from doxtr_html_layout_grid import __version__
 
-    assert __version__ == "0.2.1"
+    assert __version__ == "0.3.0"
     grid_css = (
         Path(__file__).resolve().parent.parent
         / "doxtr_html_layout_grid"

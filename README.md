@@ -24,3 +24,7 @@ Or directly as an HTML layout with another Doxtr brand theme:
 extensions = ["doxtr_html_layout_grid"]
 html_theme = "doxtr_grid"
 ```
+
+Theme options in `html_theme_options`:
+- `doxtr_theme_grid_intensity` (`low` / `medium` / `high`): Control neon grid glow intensity (default `medium`).
+- `doxtr_theme_grid_enable_tron_easter_egg` (`true` / `false`): Enable the TR0N Light Cycle Arena keyboard Easter egg (`tron`).
